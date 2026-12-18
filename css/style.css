@@ -148,3 +148,13 @@ body.auto .pedal.brake{width:min(28vmin,24vw);height:min(30vmin,38vh)}
 .hud-map{position:absolute;right:2.4vmin;top:2.4vmin;width:27vmin;height:19.7vmin;background:rgba(255,247,224,.93);border:.6vmin solid var(--ink);
   border-radius:1.6vmin;box-shadow:.6vmin .6vmin 0 var(--ink);overflow:hidden}
 .hud-map canvas{width:100%;height:100%;display:block}
+
+/* Sicherung */
+.backup{width:min(70vmin,86vw);display:flex;flex-direction:column;gap:1vmin;font-size:3vmin;font-style:italic}
+.backup textarea{width:100%;font:600 2.2vmin/1.3 monospace;user-select:text;-webkit-user-select:text;border:.6vmin solid var(--ink);border-radius:1.4vmin;padding:1vmin;resize:none;background:#fff}
+.backup-btns{display:flex;gap:2vmin;justify-content:center}
+.bk-msg{min-height:1.2em;font-size:2.6vmin;text-align:center}
+#s-settings .panel{gap:1vmin;padding:2vmin 4vmin}
+#s-settings .toggle{padding:.7vmin 2vmin;font-size:3.4vmin}
+#s-settings h2{font-size:5vmin}
+.backup-btns .btn{font-size:3vmin;padding:.8vmin 2vmin;min-width:0}

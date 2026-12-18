@@ -102,6 +102,15 @@
     <button class="toggle" id="setAssist"></button>
     <button class="toggle" id="setSound"></button>
     <div class="slider-row"><label for="setSens">Lenk-Empfindlichkeit</label><input type="range" id="setSens" min="0.6" max="1.6" step="0.1"></div>
+    <div class="backup">
+      <b>Spielstand sichern</b>
+      <textarea id="bkText" rows="2" placeholder="Hier erscheint der Sicherungs-Code – oder einen Code zum Laden einfügen" spellcheck="false" autocomplete="off"></textarea>
+      <div class="backup-btns">
+        <button class="btn small" id="bkExport">⬆ Code erzeugen</button>
+        <button class="btn small" id="bkImport">⬇ Code laden</button>
+      </div>
+      <div id="bkMsg" class="bk-msg"></div>
+    </div>
     <button class="btn danger small" id="setReset">Fortschritt löschen</button>
     <button class="btn small" data-back>◀ ZURÜCK</button>
   </div>

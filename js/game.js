@@ -139,9 +139,43 @@
   $('setSens').addEventListener('input', (e) => { save.settings.sens = parseFloat(e.target.value); persist(); });
   let resetArm = 0;
   $('setReset').addEventListener('click', () => {
-    if (performance.now() - resetArm < 3000) { save = defaults(); persist(); applySettings(); refreshSettings(); $('setReset').textContent = 'Fortschritt löschen'; resetArm = 0; }
+    if (performance.now() - resetArm < 3000) { save = defaults(); $('bkText').value = ''; bkMsg('', true); persist(); applySettings(); refreshSettings(); $('setReset').textContent = 'Fortschritt löschen'; resetArm = 0; }
     else { resetArm = performance.now(); $('setReset').textContent = 'Wirklich löschen? Nochmal tippen'; }
   });
+  /* ---------- Sichern / Laden (Code zum Kopieren) ---------- */
+  const PREFIX = 'LR1.';
+  const isHex = (v) => typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v);
+  function exportCode() { return PREFIX + btoa(unescape(encodeURIComponent(JSON.stringify(save)))); }
+  function importCode(code) {
+    code = (code || '').trim().replace(/\s+/g, '');
+    if (code.indexOf(PREFIX) !== 0) throw new Error('Das ist kein LuisRast-Code.');
+    const r = JSON.parse(decodeURIComponent(escape(atob(code.slice(PREFIX.length)))));
+    const d = defaults();
+    if (r.settings) { for (const k of ['auto', 'assist', 'sound']) if (typeof r.settings[k] === 'boolean') d.settings[k] = r.settings[k];
+      if (typeof r.settings.sens === 'number') d.settings.sens = clamp(r.settings.sens, 0.6, 1.6); }
+    if (r.car) { if (L.CARS.some((c) => c.id === r.car.model)) d.car.model = r.car.model;
+      if (isHex(r.car.color)) d.car.color = r.car.color; if (isHex(r.car.stripe)) d.car.stripe = r.car.stripe;
+      if (Number.isInteger(r.car.number)) d.car.number = clamp(r.car.number, 1, 99); }
+    if (r.best) L.TRACKS.forEach((t) => { const v = r.best[t.id]; if (typeof v === 'number' && v > 20 && v < 3600) d.best[t.id] = v; });
+    return d;
+  }
+  const bkMsg = (t, ok) => { $('bkMsg').textContent = t; $('bkMsg').style.color = ok ? '#1a8a4a' : '#c1272d'; };
+  $('bkExport').addEventListener('click', () => {
+    A.click(); const t = $('bkText'); t.value = exportCode(); t.focus(); t.select();
+    let copied = false; try { copied = document.execCommand('copy'); } catch (e) {}
+    if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(() => bkMsg('Code kopiert! Zum Beispiel in eine Notiz einfügen.', true), () => {});
+    bkMsg(copied ? 'Code kopiert! Zum Beispiel in eine Notiz einfügen.' : 'Code erzeugt – bitte markieren und kopieren.', true);
+  });
+  $('bkImport').addEventListener('click', () => {
+    A.click();
+    try {
+      const d = importCode($('bkText').value);
+      const n = Object.keys(d.best).length;
+      save = d; persist(); applySettings(); refreshSettings();
+      bkMsg('Geladen! (' + n + ' Strecke' + (n === 1 ? '' : 'n') + ' mit Bestzeit)', true);
+    } catch (e) { bkMsg(e.message && e.message.indexOf('LuisRast') >= 0 ? e.message : 'Der Code ist ungültig oder unvollständig.', false); }
+  });
+
   function applySettings() { document.body.classList.toggle('auto', !!save.settings.auto); A.setEnabled(!!save.settings.sound); }
   applySettings();
 

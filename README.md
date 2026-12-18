@@ -24,6 +24,10 @@ Tipp: Im Browser „Zum Home-Bildschirm" wählen – dann startet das Spiel ohne
 - **Bremse / Gas** rechts. Standard ist **Automatik-Gas** (Einstellungen), dann gibt es nur die Bremse.
 - Gelbe Pads auf der Straße = **Boost**. Neben der Straße und an Bäumen/Pylonen wird man langsam.
 
+## Spielstand sichern
+Der Spielstand liegt nur lokal im Browser (`localStorage`). Unter *Einstellungen → Spielstand sichern* erzeugt **„Code erzeugen"** einen
+Text (beginnt mit `LR1.`), den man z. B. in eine Notiz kopiert. Mit **„Code laden"** wird er auf diesem oder einem anderen Gerät wieder eingespielt.
+
 ## Pokale & Freischaltungen
 Pro Strecke gibt es Bronze (1 Punkt), Silber (2) und Gold (3). Die Punkte schalten frei:
 
