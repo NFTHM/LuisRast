@@ -95,13 +95,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);font-family
 .hud-time{left:2.4vmin;top:2.4vmin;min-width:25vmin}
 .hud-goal{left:2.4vmin;top:14.6vmin;padding:.4vmin 1.6vmin}
 .hud-goal b{font-size:3.2vmin}
-.hud-speed{right:2.4vmin;top:2.4vmin;flex-direction:row;gap:1vmin;align-items:baseline;min-width:22vmin;justify-content:center}
+.hud-speed{left:2.4vmin;top:23.4vmin;flex-direction:row;gap:1vmin;align-items:baseline;min-width:25vmin;justify-content:center}
 .hud-speed b{font-size:6.4vmin}
 #hProgress{position:absolute;left:50%;top:3vmin;transform:translateX(-50%);width:min(34vw,60vmin);height:2.2vmin;background:rgba(255,247,224,.95);
   border:.6vmin solid var(--ink);border-radius:2vmin;box-shadow:.4vmin .4vmin 0 var(--ink)}
 #hProgBar{position:absolute;left:0;top:0;bottom:0;background:var(--green);border-radius:2vmin;width:0}
 #hProgCar{position:absolute;top:-1.6vmin;width:4vmin;height:4vmin;margin-left:-2vmin;background:var(--red);border:.6vmin solid var(--ink);border-radius:50%;left:0}
-.round-btn{pointer-events:auto;position:absolute;right:2.4vmin;top:14vmin;width:9vmin;height:9vmin;border-radius:50%;border:.7vmin solid var(--ink);
+.round-btn{pointer-events:auto;position:absolute;right:2.4vmin;top:24vmin;width:9vmin;height:9vmin;border-radius:50%;border:.7vmin solid var(--ink);
   background:var(--yellow);font-family:var(--font);font-size:4vmin;box-shadow:.5vmin .5vmin 0 var(--ink);cursor:pointer}
 
 /* ---------- Lenkrad & Pedale ---------- */
@@ -144,3 +144,7 @@ body.auto .pedal.brake{width:min(28vmin,24vw);height:min(30vmin,38vh)}
 .r-unlock{font-size:3vmin}
 .r-buttons .btn{font-size:3.8vmin;padding:1.2vmin 3vmin}
 .r-buttons .btn.big{font-size:4.6vmin}
+
+.hud-map{position:absolute;right:2.4vmin;top:2.4vmin;width:27vmin;height:19.7vmin;background:rgba(255,247,224,.93);border:.6vmin solid var(--ink);
+  border-radius:1.6vmin;box-shadow:.6vmin .6vmin 0 var(--ink);overflow:hidden}
+.hud-map canvas{width:100%;height:100%;display:block}

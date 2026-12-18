@@ -11,10 +11,10 @@
     { id: 'blitz', name: 'Luis8 Blitz', desc: 'Startet wie der Blitz', unlock: 3,
       maxSpeed: 1.00, accel: 1.18, grip: 1.08,
       shape: { cw1: 0.37, cw2: 0.30, ch: 0.17, wing: 'wing', dome: false } },
-    { id: 'orbit', name: 'Luis8 Orbit', desc: 'Rund, schnell und wendig', unlock: 6,
+    { id: 'orbit', name: 'Luis8 Orbit', desc: 'Rund, schnell und wendig', unlock: 7,
       maxSpeed: 1.07, accel: 1.05, grip: 1.15,
       shape: { cw1: 0.36, cw2: 0.28, ch: 0.25, wing: 'lip', dome: true } },
-    { id: 'komet', name: 'Luis8 Komet', desc: 'Das Superauto', unlock: 9,
+    { id: 'komet', name: 'Luis8 Komet', desc: 'Das Superauto', unlock: 11,
       maxSpeed: 1.12, accel: 1.20, grip: 1.15,
       shape: { cw1: 0.33, cw2: 0.22, ch: 0.23, wing: 'big', dome: false } }
   ];

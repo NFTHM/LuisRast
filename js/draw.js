@@ -29,7 +29,19 @@
     blob(ctx, [[x, y, s * 0.5], [x + s * 0.55, y + s * 0.12, s * 0.38], [x - s * 0.55, y + s * 0.14, s * 0.36],
       [x + s * 0.15, y - s * 0.3, s * 0.4]], '#ffffff', 3 * D.q);
   }
+  function skyline(ctx, W, hy, off, amp, color, ph) {
+    const bw = 46 * D.q, k0 = Math.floor(off / bw);
+    ctx.beginPath(); ctx.moveTo(-bw, hy + 3);
+    for (let k = k0 - 1; (k - k0) * bw - (off % bw) < W + bw; k++) {
+      const r = Math.abs(Math.sin((k + ph * 17) * 12.9898) * 43758.5453) % 1, h = amp * (0.3 + 0.7 * r);
+      const x0 = (k - k0) * bw - (off % bw);
+      ctx.lineTo(x0, hy - h); ctx.lineTo(x0 + bw, hy - h);
+    }
+    ctx.lineTo(W + bw * 2, hy + 3); ctx.closePath();
+    ctx.fillStyle = color; ctx.fill(); ctx.lineWidth = 3 * D.q; ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.stroke();
+  }
   function mountains(ctx, W, hy, off, amp, color, theme, f1, f2, ph) {
+    if (theme.style === 'city') return skyline(ctx, W, hy, off, amp, color, ph);
     const step = 8 * D.q;
     ctx.beginPath(); ctx.moveTo(-2, hy + 3);
     for (let x = -step; x <= W + step; x += step) {
@@ -47,12 +59,20 @@
     ctx.lineWidth = 3 * D.q; ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.stroke();
   }
 
-  D.background = function (ctx, W, H, theme, off) {
-    const hy = H / 2, g = ctx.createLinearGradient(0, 0, 0, hy);
+  D.background = function (ctx, W, H, theme, off, hz) {
+    const hy = H * (hz || 0.5), g = ctx.createLinearGradient(0, 0, 0, hy);
     g.addColorStop(0, theme.sky[0]); g.addColorStop(1, theme.sky[1]);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, hy + 2);
+    if (theme.stars) {
+      ctx.fillStyle = '#ffffff';
+      for (let i = 0; i < 70; i++) {
+        const r1 = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1, r2 = Math.abs(Math.sin(i * 78.233) * 12345.6789) % 1;
+        let x = (r1 * W * 1.5 - off * 0.04) % (W * 1.5); if (x < 0) x += W * 1.5;
+        if (x < W) ctx.fillRect(x, r2 * hy * 0.8, (1 + r1 * 2) * D.q, (1 + r1 * 2) * D.q);
+      }
+    }
     if (theme.sun) {
-      const sx = W * 0.78 - off * 0.05, sy = H * 0.2, r = H * 0.085;
+      const sx = W * 0.78 - off * 0.05, sy = hy * 0.4, r = H * 0.075;
       ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(sx, sy, r + 4 * D.q, 0, 6.2832); ctx.fill();
       ctx.fillStyle = theme.sun; ctx.beginPath(); ctx.arc(sx, sy, r, 0, 6.2832); ctx.fill();
     }
@@ -60,11 +80,11 @@
       const span = W * 1.4;
       for (let i = 0; i < 5; i++) {
         let x = ((i * span) / 5 - off * 0.12) % span; if (x < 0) x += span;
-        cloud(ctx, x - W * 0.2, H * (0.1 + 0.07 * ((i * 37) % 5) / 4), H * (0.07 + 0.012 * (i % 3)));
+        cloud(ctx, x - W * 0.2, hy * (0.2 + 0.14 * ((i * 37) % 5) / 4), H * (0.07 + 0.012 * (i % 3)));
       }
     }
-    mountains(ctx, W, hy, off * 0.35, H * 0.2, theme.far, theme, 1.3, 2.9, 0.2);
-    mountains(ctx, W, hy, off * 0.7, H * 0.11, theme.near, theme, 2.1, 4.7, 0.6);
+    mountains(ctx, W, hy, off * 0.35, H * 0.17, theme.far, theme, 1.3, 2.9, 0.2);
+    mountains(ctx, W, hy, off * 0.7, H * 0.09, theme.near, theme, 2.1, 4.7, 0.6);
     ctx.fillStyle = theme.grass[0]; ctx.fillRect(0, hy, W, H - hy);
   };
 
@@ -151,6 +171,38 @@
     ice(ctx, t) {
       ctx.beginPath(); ctx.moveTo(-0.45, 0); ctx.lineTo(-0.3, -0.5); ctx.lineTo(0, -0.7); ctx.lineTo(0.3, -0.45); ctx.lineTo(0.45, 0); ctx.closePath(); fs(ctx, '#9fe6ff');
       ctx.fillStyle = '#e8fbff'; ctx.beginPath(); ctx.moveTo(-0.22, -0.46); ctx.lineTo(0, -0.62); ctx.lineTo(0.06, -0.3); ctx.lineTo(-0.1, -0.12); ctx.fill();
+    },
+    palm(ctx, t) {
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-0.03, 0); ctx.quadraticCurveTo(0.14, -0.8, -0.02, -1.55);
+      ctx.strokeStyle = INK; ctx.lineWidth = 0.17; ctx.stroke(); ctx.strokeStyle = '#9a6a38'; ctx.lineWidth = 0.1; ctx.stroke();
+      ctx.strokeStyle = INK; ctx.lineWidth = t;
+      const tx = -0.02, ty = -1.55;
+      [-2.75, -2.2, -1.57, -0.95, -0.4].forEach((a) => {
+        const len = 0.62, ex = tx + Math.cos(a) * len, ey = ty + Math.sin(a) * len + 0.22;
+        const mx = (tx + ex) / 2, my = (ty + ey) / 2 - 0.2;
+        ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(mx - 0.06, my - 0.1, ex, ey); ctx.quadraticCurveTo(mx + 0.08, my + 0.06, tx, ty);
+        fs(ctx, '#2fbf5a');
+      });
+      ctx.fillStyle = '#6b4423'; ctx.beginPath(); ctx.arc(-0.07, ty + 0.06, 0.05, 0, 6.2832); ctx.arc(0.04, ty + 0.07, 0.05, 0, 6.2832); ctx.fill(); ctx.stroke();
+    },
+    lamp(ctx, t) {
+      const g = ctx.createRadialGradient(0, -2.05, 0.02, 0, -2.05, 0.9);
+      g.addColorStop(0, 'rgba(255,240,140,0.6)'); g.addColorStop(1, 'rgba(255,240,140,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, -2.05, 0.9, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.rect(-0.04, -2.0, 0.08, 2.0); fs(ctx, '#3a3f5c');
+      ctx.beginPath(); ctx.rect(-0.15, -0.1, 0.3, 0.1); fs(ctx, '#3a3f5c');
+      ctx.beginPath(); ctx.arc(0, -2.08, 0.15, 0, 6.2832); fs(ctx, '#fff2a0');
+    },
+    building(ctx, t, o) {
+      const cols = ['#2f2a6b', '#3a2f7a', '#27406e'], r = o.seed || 0.5, hh = 2.3 + r * 1.0;
+      ctx.beginPath(); ctx.rect(-0.5, -hh, 1, hh); fs(ctx, cols[Math.floor(r * 3) % 3]);
+      for (let i = 0; i < 5; i++) for (let j = 0; j < 12; j++) {
+        const v = Math.abs(Math.sin((i * 31 + j * 17 + r * 999) * 12.9898) * 43758.5453) % 1;
+        ctx.fillStyle = v < 0.45 ? '#ffe66d' : v < 0.6 ? '#7df9ff' : '#1a1740';
+        ctx.fillRect(-0.4 + i * 0.17, -hh + 0.12 + j * ((hh - 0.25) / 12), 0.11, ((hh - 0.25) / 12) * 0.6);
+      }
+      ctx.beginPath(); ctx.moveTo(0, -hh); ctx.lineTo(0, -hh - 0.25); ctx.stroke();
     },
     cone(ctx, t) {
       ctx.beginPath(); ctx.rect(-0.4, -0.1, 0.8, 0.1); fs(ctx, '#2b2d42');

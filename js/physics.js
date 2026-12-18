@@ -6,7 +6,8 @@
   const SEG = 200;            // Länge eines Streckenabschnitts (Welt-Einheiten)
   const ROAD = 2000;          // halbe Straßenbreite
   const MAXV = 12000;         // Basis-Höchstgeschwindigkeit (Einheiten/s)
-  const CAM_H = 1000;         // Kamerahöhe
+  const CAM_H = 1750;         // Kamerahöhe (höher = steilerer Blickwinkel)
+  const HORIZON = 0.4;        // Horizont als Anteil der Bildhöhe (kleiner = mehr Straße sichtbar)
   const FOV = 100;
   const CAM_DEPTH = 1 / Math.tan(((FOV / 2) * Math.PI) / 180);
   const PLAYER_Z = CAM_H * CAM_DEPTH;
@@ -104,6 +105,6 @@
     return { steer: clamp(ff - s.x * 1.5, -1, 1), gas: true, brake: false };
   }
 
-  L.physics = { SEG, ROAD, MAXV, CAM_H, CAM_DEPTH, PLAYER_Z, PLAYER_HW, FOV, segAt, newRun, step, bot, clamp };
+  L.physics = { SEG, ROAD, MAXV, HORIZON, CAM_H, CAM_DEPTH, PLAYER_Z, PLAYER_HW, FOV, segAt, newRun, step, bot, clamp };
   if (typeof module !== 'undefined') module.exports = L.physics;
 })(typeof window !== 'undefined' ? window : globalThis);

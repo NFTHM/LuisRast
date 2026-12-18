@@ -4,7 +4,7 @@
 (function (root) {
   'use strict';
   const L = (root.LUIS = root.LUIS || {});
-  const SEG = 200, PLAYER_Z = 1000 / Math.tan((100 / 2) * Math.PI / 180);
+  const SEG = 200;
 
   /* Kulisse: w = Breite (Welt-Einheiten), h = Höhe/Breite, hw = Kollisions-Halbbreite, slow = Tempo nach Treffer */
   L.SPRITES = {
@@ -17,6 +17,9 @@
     pine:    { w: 950,  h: 2.1,  hw: 0.26, solid: true,  slow: 0.4 },
     snowman: { w: 620,  h: 1.5,  hw: 0.18, solid: true,  slow: 0.5 },
     ice:     { w: 800,  h: 0.8,  hw: 0.26, solid: true,  slow: 0.4 },
+    palm:    { w: 950,  h: 2.1,  hw: 0.2,  solid: true,  slow: 0.4 },
+    lamp:    { w: 420,  h: 2.3,  hw: 0.08, solid: true,  slow: 0.5 },
+    building:{ w: 1700, h: 2.8,  hw: 0.4,  solid: true,  slow: 0.3 },
     cone:    { w: 380,  h: 1.1,  hw: 0.10, solid: true,  slow: 0.6 },
     arch:    { w: 5600, h: 0.34, hw: 0,    solid: false, slow: 1 }
   };
@@ -82,7 +85,7 @@
         if (ok) {
           for (const sd of side === 'both' ? [-1, 1] : [side === 'left' ? -1 : 1]) {
             const off = sd * (r.min + rnd() * (r.max - r.min));
-            seg.sprites.push({ type: r.type, offset: off, hw: info.hw, solid: info.solid, slow: info.slow, flip: rnd() < 0.5 });
+            seg.sprites.push({ type: r.type, offset: off, hw: info.hw, solid: info.solid, slow: info.slow, flip: rnd() < 0.5, seed: rnd() });
           }
         }
         i += Math.max(1, Math.round(r.every + (rnd() - 0.5) * 2 * (r.jitter || 0)));
@@ -98,7 +101,7 @@
     def.build(b);
     b.finish();
     const segs = b.segs, N = segs.length;
-    const lineIdx = Math.floor(PLAYER_Z / SEG) + 30;
+    const PLAYER_Z = L.physics.PLAYER_Z, lineIdx = Math.floor(PLAYER_Z / SEG) + 30;
     decorate(def, segs, lineIdx);
     for (const p of b.pads) for (let k = 0; k < p.len; k++) if (segs[p.at + k]) segs[p.at + k].boost = true;
     for (const c of b.cones) if (segs[c.at]) { const i = L.SPRITES.cone;
@@ -158,7 +161,29 @@
       }
     },
     {
-      id: 'eispass', name: 'Eis-Pass', blurb: 'Enge Kurven und Pylonen-Slalom', level: 3, unlock: 3,
+      id: 'urwald', name: 'Urwald-Trail', blurb: 'Palmen, Hügel und viele Kurven', level: 2, unlock: 3,
+      scale: 4.5, seed: 51, par: { gold: 158, silver: 180, bronze: 212 },
+      theme: {
+        sky: ['#5fd0a0', '#e2f7c5'], haze: '#d3f0b8', sun: '#fff3a0', clouds: true,
+        grass: ['#33a047', '#2b8f3d'], rumble: ['#ff8a00', '#fff3d6'], road: ['#7a6552', '#6f5b4a'], lane: '#efe0bd',
+        far: '#4fb383', near: '#2d8554', style: 'hills', snow: false
+      },
+      decor: [
+        { type: 'palm', every: 6, jitter: 3, min: 1.4, max: 3.4 },
+        { type: 'bush', every: 9, jitter: 3, min: 1.25, max: 2.4 },
+        { type: 'flowers', every: 5, jitter: 2, min: 1.2, max: 3.0 },
+        { type: 'rock', every: 31, jitter: 10, min: 1.5, max: 3.0 },
+        { type: 'sign', every: 60, jitter: 20, min: 1.3, max: 1.4, curveOnly: true }
+      ],
+      build(b) {
+        b.straight(60); b.curve(90, 3); b.curve(90, -3); b.hill(80, 35); b.curve(100, 3.5, 10); b.hill(80, -35);
+        b.pad(10); b.straight(50); b.sCurve(70, 3.5); b.curve(110, -4); b.straight(40);
+        b.hill(100, 45); b.sCurve(60, 4); b.hill(100, -45); b.curve(120, 3.5); b.pad(10); b.straight(60);
+        b.curve(100, -3); b.curve(100, 4); b.sCurve(60, 3); b.straight(90);
+      }
+    },
+    {
+      id: 'eispass', name: 'Eis-Pass', blurb: 'Enge Kurven und Pylonen-Slalom', level: 3, unlock: 6,
       scale: 4.3, seed: 37, par: { gold: 180, silver: 205, bronze: 245 },
       theme: {
         sky: ['#7ea8ff', '#eaf2ff'], haze: '#e8f1ff', sun: null, clouds: true,
@@ -180,6 +205,28 @@
         for (let k = 0; k < 6; k++) { b.cone(k % 2 ? -0.5 : 0.5); b.straight(16); }
         b.pad(10); b.straight(40); b.hill(110, 40); b.curve(100, -4, -10);
         b.sCurve(80, 3.5); b.hill(110, -30); b.curve(120, 4.5); b.straight(60); b.curve(100, -3.5); b.straight(110);
+      }
+    },
+    {
+      id: 'stadt', name: 'Neon-Stadt', blurb: 'Nachtfahrt mit Slalom und engen Ecken', level: 3, unlock: 9,
+      scale: 6.4, seed: 77, par: { gold: 168, silver: 192, bronze: 225 },
+      theme: {
+        sky: ['#0a0a2c', '#5a2a8a'], haze: '#3b2377', sun: '#fff7c2', clouds: false, stars: true,
+        grass: ['#232650', '#1d2046'], rumble: ['#ff2bd6', '#2be8ff'], road: ['#4a5068', '#41465c'], lane: '#ffee58',
+        far: '#3a2a7a', near: '#2a1f5c', style: 'city', snow: false
+      },
+      decor: [
+        { type: 'lamp', every: 6, jitter: 1, min: 1.25, max: 1.35 },
+        { type: 'building', every: 9, jitter: 3, min: 2.4, max: 4.2 },
+        { type: 'sign', every: 60, jitter: 20, min: 1.3, max: 1.4, curveOnly: true }
+      ],
+      build(b) {
+        b.straight(60); b.pad(10); b.straight(40); b.curve(70, 4.5); b.straight(30); b.curve(70, -4.5); b.straight(30);
+        for (let k = 0; k < 8; k++) { b.cone(k % 2 ? 0.5 : -0.5); b.straight(11); }
+        b.curve(90, 5); b.hill(90, 35); b.sCurve(60, 4); b.hill(90, -35); b.pad(10); b.straight(40);
+        b.curve(80, -5); b.curve(80, 5); b.straight(30);
+        for (let k = 0; k < 6; k++) { b.cone(k % 2 ? -0.5 : 0.5); b.straight(11); }
+        b.sCurve(70, 4.5); b.curve(100, -4); b.straight(80);
       }
     }
   ];

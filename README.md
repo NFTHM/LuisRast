@@ -1,7 +1,7 @@
 # LuisRast – das E-Auto-Rennen
 
 Ein Rennspiel für Tablets (ab 8 Jahren): Third-Person-Ansicht, Comic-Look, E-Autos der Fantasiemarke **Luis8**.
-Einzelspieler auf Zeit, 3 Strecken, Pokale (Bronze/Silber/Gold), freischaltbare Autos und Strecken, Auto-Personalisierung.
+Einzelspieler auf Zeit, 5 Strecken (mit Streckenkarte), Pokale (Bronze/Silber/Gold), freischaltbare Autos und Strecken, Auto-Personalisierung.
 Alles läuft **lokal im Browser** – keine Kosten, keine Server, keine Accounts. Der Spielstand liegt nur auf dem Gerät.
 
 ## Starten
@@ -20,7 +20,7 @@ Tipp: Im Browser „Zum Home-Bildschirm" wählen – dann startet das Spiel ohne
 (Der Server muss nur beim Laden laufen; der Spielstand bleibt auf dem Tablet.)
 
 ## Steuerung
-- **Lenkrad** links: mit dem Finger drehen, beim Loslassen federt es zurück.
+- **Lenkrad** links: mit dem Finger drehen (für vollen Einschlag ca. ⅜ Umdrehung), beim Loslassen federt es zurück. Die Empfindlichkeit lässt sich in den Einstellungen ändern.
 - **Bremse / Gas** rechts. Standard ist **Automatik-Gas** (Einstellungen), dann gibt es nur die Bremse.
 - Gelbe Pads auf der Straße = **Boost**. Neben der Straße und an Bäumen/Pylonen wird man langsam.
 
@@ -30,15 +30,17 @@ Pro Strecke gibt es Bronze (1 Punkt), Silber (2) und Gold (3). Die Punkte schalt
 | Punkte | Freigeschaltet |
 |---|---|
 | 1 | Strecke „Dünen-Canyon" |
-| 3 | Strecke „Eis-Pass", Auto „Luis8 Blitz" |
-| 6 | Auto „Luis8 Orbit" |
-| 9 | Auto „Luis8 Komet" |
+| 3 | Strecke „Urwald-Trail", Auto „Luis8 Blitz" |
+| 6 | Strecke „Eis-Pass" |
+| 7 | Auto „Luis8 Orbit" |
+| 9 | Strecke „Neon-Stadt" (Nachtfahrt) |
+| 11 | Auto „Luis8 Komet" |
 
 ## Projektaufbau
 ```
 index.html          Seite mit allen Menüs
 css/style.css       Comic-Oberfläche
-js/physics.js       Fahrphysik (ohne DOM)
+js/physics.js       Fahrphysik (ohne DOM); hier auch Kamerahöhe `CAM_H` und Horizont `HORIZON` (Blickwinkel)
 js/tracks.js        Strecken + Kulissen  <-- hier neue Strecken
 js/cars.js          Autos + Farben       <-- hier neue Autos
 js/draw.js          Zeichnen im Comic-Stil (Auto, Bäume, Hintergrund …)

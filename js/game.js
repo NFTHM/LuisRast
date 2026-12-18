@@ -2,11 +2,11 @@
 (function () {
   'use strict';
   const L = window.LUIS, P = L.physics, D = L.draw, A = L.audio;
-  const { SEG, ROAD, MAXV, CAM_H, CAM_DEPTH, PLAYER_Z } = P;
+  const { SEG, ROAD, MAXV, CAM_H, CAM_DEPTH, PLAYER_Z, HORIZON } = P;
   const $ = (id) => document.getElementById(id);
   const cv = $('view'), ctx = cv.getContext('2d', { alpha: false });
   const clamp = P.clamp, lerp = (a, b, t) => a + (b - a) * t;
-  const DRAW = 210, CAR_W = 500;
+  const DRAW = 210, CAR_W = 880;
 
   /* ================= Speicherstand (nur lokal im Browser) ================= */
   const KEY = 'luisrast.save.v1';
@@ -146,7 +146,7 @@
   applySettings();
 
   /* ================= Steuerung ================= */
-  const wheelEl = $('wheel'), wheelImg = $('wheelImg'), MAXR = 1.9, FULL = 1.25;
+  const wheelEl = $('wheel'), wheelImg = $('wheelImg'), MAXR = 3.0, FULL = 2.4;   // FULL = Drehwinkel (rad) für vollen Lenkeinschlag, ca. 137°
   wheelEl.addEventListener('pointerdown', (e) => {
     e.preventDefault(); if (wheel.id !== null) return; wheel.id = e.pointerId;
     try { wheelEl.setPointerCapture(e.pointerId); } catch (_) {}
@@ -179,6 +179,42 @@
     return { steer, gas: save.settings.auto || pad.gas || !!keys.up, brake: pad.brake || !!keys.down };
   }
 
+  /* ================= Streckenkarte ================= */
+  const mapCv = $('hMap'), mapCtx = mapCv.getContext('2d');
+  function buildMap(track) {
+    if (track.map) return track.map;
+    const segs = track.segments, N = track.N, STEP = 6;
+    let sumAbs = 0, sum = 0; for (const s of segs) { sumAbs += Math.abs(s.curve); sum += s.curve; }
+    const k = 4 * Math.PI / Math.max(sumAbs, 1), raw = [];
+    let x = 0, y = 0, cum = 0;
+    for (let i = 0; i < N; i++) {
+      cum += segs[i].curve;
+      const th = k * cum + (2 * Math.PI - k * sum) * (i / N);   // Kurven nachzeichnen, Schleife schließen
+      x += Math.sin(th); y -= Math.cos(th);
+      if (i % STEP === 0) raw.push([x, y]);
+    }
+    const ex = x, ey = y, pts = raw.map((p, j) => [p[0] - ex * (j * STEP / N), p[1] - ey * (j * STEP / N)]);
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; pts.forEach((p) => { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
+    const W = mapCv.width, H = mapCv.height, pad = 22, sc = Math.min((W - pad * 2) / (x1 - x0 || 1), (H - pad * 2) / (y1 - y0 || 1));
+    const ox = (W - (x1 - x0) * sc) / 2 - x0 * sc, oy = (H - (y1 - y0) * sc) / 2 - y0 * sc;
+    const sp = pts.map((p) => [p[0] * sc + ox, p[1] * sc + oy]);
+    const off = document.createElement('canvas'); off.width = W; off.height = H; const c = off.getContext('2d');
+    c.lineJoin = 'round'; c.lineCap = 'round';
+    const path = () => { c.beginPath(); sp.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.closePath(); };
+    path(); c.strokeStyle = '#14111a'; c.lineWidth = 15; c.stroke();
+    path(); c.strokeStyle = '#ffd60a'; c.lineWidth = 8; c.stroke();
+    const s0 = sp[Math.floor(track.lineIdx / STEP) % sp.length];
+    c.fillStyle = '#fff'; c.strokeStyle = '#14111a'; c.lineWidth = 4; c.beginPath(); c.rect(s0[0] - 8, s0[1] - 8, 16, 16); c.fill(); c.stroke();
+    return (track.map = { sp, STEP, img: off });
+  }
+  function drawMap(run, track) {
+    const m = buildMap(track), n = m.sp.length;
+    const f = (((run.dist + PLAYER_Z) / SEG) % track.N) / m.STEP, j = Math.floor(f) % n, a = m.sp[j], b = m.sp[(j + 1) % n], t = f - Math.floor(f);
+    mapCtx.clearRect(0, 0, mapCv.width, mapCv.height); mapCtx.drawImage(m.img, 0, 0);
+    mapCtx.fillStyle = '#e63946'; mapCtx.strokeStyle = '#14111a'; mapCtx.lineWidth = 5;
+    mapCtx.beginPath(); mapCtx.arc(lerp(a[0], b[0], t), lerp(a[1], b[1], t), 11, 0, 6.2832); mapCtx.fill(); mapCtx.stroke();
+  }
+
   /* ================= Rennablauf ================= */
   function popup(text, cls) {
     const d = document.createElement('div'); d.className = 'pop ' + (cls || ''); d.textContent = text;
@@ -196,7 +232,7 @@
     show(null); A.engine(true);
     const def = trackDef(id), m = medalOf(def, save.best[id]), next = m >= 3 ? 3 : m + 1;
     $('hGoalLabel').textContent = MEDAL_NAME[next].toUpperCase() + ' UNTER'; $('hGoal').textContent = fmt(def.par[['', 'bronze', 'silver', 'gold'][next]]);
-    $('hTime').textContent = fmt(0); $('hProgBar').style.width = '0';
+    $('hTime').textContent = fmt(0); $('hProgBar').style.width = '0'; drawMap(st.run, st.track);
     wheel.rot = 0;
   }
   function stopRace(toScreen) {
@@ -281,6 +317,7 @@
       $('hSpeed').textContent = Math.round(run.speed / MAXV * 200);
       const prog = clamp(run.dist / st.track.finishDist, 0, 1);
       $('hProgBar').style.width = prog * 100 + '%'; $('hProgCar').style.left = prog * 100 + '%';
+      drawMap(run, st.track);
     }
   }
 
@@ -289,7 +326,7 @@
     p.camera.x = (p.world.x || 0) - camX; p.camera.y = p.world.y - camY; p.camera.z = p.world.z - camZ;
     p.screen.scale = CAM_DEPTH / p.camera.z;
     p.screen.x = Math.round(W / 2 + p.screen.scale * p.camera.x * W / 2);
-    p.screen.y = Math.round(H / 2 - p.screen.scale * p.camera.y * H / 2);
+    p.screen.y = Math.round(H * HORIZON - p.screen.scale * p.camera.y * H / 2);
     p.screen.w = Math.round(p.screen.scale * ROAD * W / 2);
   };
 
@@ -303,7 +340,7 @@
 
     ctx.save();
     if (run.shake > 0) ctx.translate((Math.random() - 0.5) * W * 0.02 * (run.shake / 0.35), (Math.random() - 0.5) * H * 0.02);
-    D.background(ctx, W, H, th, st.bg);
+    D.background(ctx, W, H, th, st.bg, HORIZON);
 
     let x = 0, dx = -(base.curve * basePct), maxy = H;
     const camX = run.x * ROAD, camY = CAM_H + playerY;
@@ -350,12 +387,12 @@
       const sc = seg.p1.screen.scale;
       for (const s of seg.sprites) {
         const info = L.SPRITES[s.type], px = seg.p1.screen.x + sc * s.offset * ROAD * W / 2;
-        D.sprite(ctx, s.type, px, seg.p1.screen.y, sc * info.w * W / 2, seg.clip, 1 - seg.fog * 0.95, { dir: s.offset > 0 ? -1 : 1 });
+        D.sprite(ctx, s.type, px, seg.p1.screen.y, sc * info.w * W / 2, seg.clip, 1 - seg.fog * 0.95, { dir: s.offset > 0 ? -1 : 1, seed: s.seed });
       }
     }
 
     // Auto
-    const carY = H / 2 - (CAM_DEPTH / PLAYER_Z) * lerp(pSeg.p1.camera.y, pSeg.p2.camera.y, pPct) * H / 2 - H * 0.07;
+    const carY = H * HORIZON - (CAM_DEPTH / PLAYER_Z) * lerp(pSeg.p1.camera.y, pSeg.p2.camera.y, pPct) * H / 2;
     const carW = (CAM_DEPTH / PLAYER_Z) * CAR_W * W / 2, bounce = driving ? Math.sin(performance.now() / 55) * sp * H * 0.0025 : 0;
     const steer = driving ? readInput().steer : 0;
     if (run.offroad && sp > 0.15) { // Staub
