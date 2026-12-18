@@ -1,0 +1,146 @@
+:root{--ink:#14111a;--yellow:#ffd60a;--red:#e63946;--blue:#2a6bff;--paper:#fff7e0;--green:#2dd36f;
+  --font:"Bangers","Impact","Arial Black","Marker Felt","Comic Sans MS",system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);font-family:var(--font);color:var(--ink);touch-action:none;overscroll-behavior:none}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hidden{display:none!important}
+
+/* Comic-Schrift mit Kontur */
+.logo,h2,.r-time,#countdown,.pop,.hud-box b{ -webkit-text-stroke:0; }
+.stroke{paint-order:stroke fill}
+
+/* ---------- Bildschirme ---------- */
+.screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,17,26,.28);padding:2vmin;z-index:20}
+.panel{background:var(--paper);border:.9vmin solid var(--ink);border-radius:3vmin;box-shadow:1.2vmin 1.2vmin 0 var(--ink);
+  padding:3vmin 4vmin;display:flex;flex-direction:column;align-items:center;gap:1.8vmin;max-width:96vw;max-height:94vh;overflow:auto}
+.panel.wide{width:min(94vw,1100px)}
+.panel h2{margin:0;font-size:6vmin;letter-spacing:.2vmin;text-transform:uppercase;font-style:italic}
+.panel h3{margin:.4vmin 0;font-size:3.2vmin;font-style:italic}
+.menu{padding:4vmin 7vmin;transform:rotate(-1.2deg)}
+.logo{margin:0;font-size:13vmin;line-height:.9;font-style:italic;color:var(--yellow);
+  -webkit-text-stroke:1.2vmin var(--ink);paint-order:stroke fill;text-shadow:.9vmin .9vmin 0 var(--ink);transform:skewX(-6deg)}
+.logo span{color:var(--red)}
+.tagline{margin:0 0 1vmin;font-size:3.6vmin;font-style:italic;letter-spacing:.3vmin}
+.trophy-total{display:flex;align-items:center;gap:1vmin;font-size:4vmin}
+
+.btn{font-family:var(--font);font-size:4.2vmin;font-style:italic;letter-spacing:.2vmin;background:var(--yellow);color:var(--ink);
+  border:.8vmin solid var(--ink);border-radius:2vmin;padding:1.4vmin 4vmin;box-shadow:0 .9vmin 0 var(--ink);cursor:pointer;min-width:30vmin;
+  transition:transform .06s,box-shadow .06s}
+.btn:active{transform:translateY(.7vmin);box-shadow:0 .2vmin 0 var(--ink)}
+.btn.big{font-size:6vmin;padding:2vmin 6vmin;background:var(--green)}
+.btn.small{font-size:3.6vmin;padding:1vmin 3vmin;min-width:0}
+.btn.round{min-width:0;width:9vmin;height:9vmin;padding:0;font-size:4.6vmin;display:flex;align-items:center;justify-content:center}
+.btn.danger{background:#ff8a8a}
+.btn[disabled]{filter:grayscale(1);opacity:.5}
+
+/* ---------- Streckenkarten ---------- */
+.cards{display:flex;gap:2.4vmin;overflow-x:auto;padding:1vmin 1vmin 2vmin;max-width:100%}
+.card{flex:0 0 auto;width:30vmin;background:#fff;border:.7vmin solid var(--ink);border-radius:2vmin;box-shadow:.8vmin .8vmin 0 var(--ink);
+  overflow:hidden;cursor:pointer;position:relative;display:flex;flex-direction:column;transition:transform .08s}
+.card:active{transform:scale(.97)}
+.card canvas{width:100%;display:block;border-bottom:.7vmin solid var(--ink)}
+.card .c-body{padding:1.2vmin 1.6vmin 1.6vmin;display:flex;flex-direction:column;gap:.5vmin}
+.card b{font-size:3.6vmin;font-style:italic}
+.card small{font-family:system-ui,sans-serif;font-weight:700;font-size:2vmin;color:#444;user-select:none}
+.card .stars{color:#ff9500;font-size:2.6vmin}
+.card .best{font-size:2.8vmin}
+.card .cups{display:flex;gap:.6vmin}
+.card.locked canvas{filter:grayscale(1) brightness(.6)}
+.card .lock{position:absolute;inset:0 0 auto 0;height:calc(30vmin*.5625);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-size:4vmin;color:#fff;text-shadow:0 0 .8vmin #000;text-align:center;gap:.5vmin;pointer-events:none}
+.cup.dim{opacity:.35}
+
+/* ---------- Garage ---------- */
+.garage-grid{display:flex;gap:4vmin;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+.g-left{display:flex;flex-direction:column;align-items:center;gap:1.4vmin}
+#carPreview{width:min(54vmin,48vw);height:auto;border:.7vmin solid var(--ink);border-radius:2vmin;background:#9bd7ff}
+.car-switch{display:flex;align-items:center;gap:2vmin}
+.car-info{display:flex;flex-direction:column;align-items:center;min-width:26vmin}
+.car-info b{font-size:4.2vmin;font-style:italic}
+.car-info small{font-family:system-ui,sans-serif;font-weight:700;font-size:2.2vmin}
+.stats{display:grid;grid-template-columns:auto 22vmin;gap:.5vmin 1.4vmin;font-size:2.6vmin;align-items:center}
+.stats i{display:block;height:2vmin;border:.4vmin solid var(--ink);border-radius:1vmin;background:#ddd;overflow:hidden}
+.stats i u{display:block;height:100%;background:var(--green)}
+.g-right{display:flex;flex-direction:column;gap:1vmin;align-items:flex-start;min-width:34vmin}
+.swatches{display:flex;flex-wrap:wrap;gap:1.2vmin;max-width:42vmin}
+.sw{width:7vmin;height:7vmin;border-radius:50%;border:.6vmin solid var(--ink);cursor:pointer;box-shadow:0 .5vmin 0 var(--ink)}
+.sw.sel{outline:.9vmin solid var(--blue);outline-offset:.3vmin}
+.num-switch{display:flex;align-items:center;gap:2vmin}
+.num-switch b{font-size:8vmin;min-width:14vmin;text-align:center;font-style:italic}
+
+/* ---------- Einstellungen ---------- */
+.toggle{font-family:var(--font);font-size:3.8vmin;font-style:italic;width:min(70vmin,86vw);text-align:left;background:#fff;border:.7vmin solid var(--ink);
+  border-radius:2vmin;padding:1.4vmin 2vmin;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:2vmin;box-shadow:0 .7vmin 0 var(--ink)}
+.toggle .sw-state{font-size:3.4vmin;padding:.2vmin 2vmin;border:.5vmin solid var(--ink);border-radius:2vmin;background:#ccc}
+.toggle.on .sw-state{background:var(--green)}
+.toggle small{display:block;font-family:system-ui,sans-serif;font-weight:600;font-size:2vmin;font-style:normal;color:#555}
+.slider-row{display:flex;align-items:center;gap:2vmin;font-size:3.4vmin;font-style:italic;width:min(70vmin,86vw);justify-content:space-between}
+.slider-row input{width:30vmin;height:5vmin;accent-color:var(--red)}
+
+/* ---------- Ergebnis ---------- */
+.result h2{font-size:7vmin}
+#rMedal .cup{width:20vmin;height:20vmin;animation:medal .7s cubic-bezier(.2,1.6,.4,1) both}
+.r-time{font-size:9vmin;font-style:italic}
+.r-note{font-size:3.6vmin;text-align:center;font-style:italic}
+.r-unlock{font-size:3.6vmin;color:var(--red);text-align:center;font-style:italic;min-height:1em}
+.r-buttons{display:flex;gap:2vmin;flex-wrap:wrap;justify-content:center}
+@keyframes medal{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1) rotate(0)}}
+
+/* ---------- Rennanzeige ---------- */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10}
+.hud-box{position:absolute;background:rgba(255,247,224,.95);border:.6vmin solid var(--ink);border-radius:1.6vmin;padding:.6vmin 2vmin;
+  box-shadow:.6vmin .6vmin 0 var(--ink);display:flex;flex-direction:column;align-items:center;line-height:1}
+.hud-box small{font-size:1.9vmin;letter-spacing:.2vmin}
+.hud-box b{font-size:5.2vmin;font-style:italic;font-variant-numeric:tabular-nums}
+.hud-time{left:2.4vmin;top:2.4vmin;min-width:25vmin}
+.hud-goal{left:2.4vmin;top:14.6vmin;padding:.4vmin 1.6vmin}
+.hud-goal b{font-size:3.2vmin}
+.hud-speed{right:2.4vmin;top:2.4vmin;flex-direction:row;gap:1vmin;align-items:baseline;min-width:22vmin;justify-content:center}
+.hud-speed b{font-size:6.4vmin}
+#hProgress{position:absolute;left:50%;top:3vmin;transform:translateX(-50%);width:min(34vw,60vmin);height:2.2vmin;background:rgba(255,247,224,.95);
+  border:.6vmin solid var(--ink);border-radius:2vmin;box-shadow:.4vmin .4vmin 0 var(--ink)}
+#hProgBar{position:absolute;left:0;top:0;bottom:0;background:var(--green);border-radius:2vmin;width:0}
+#hProgCar{position:absolute;top:-1.6vmin;width:4vmin;height:4vmin;margin-left:-2vmin;background:var(--red);border:.6vmin solid var(--ink);border-radius:50%;left:0}
+.round-btn{pointer-events:auto;position:absolute;right:2.4vmin;top:14vmin;width:9vmin;height:9vmin;border-radius:50%;border:.7vmin solid var(--ink);
+  background:var(--yellow);font-family:var(--font);font-size:4vmin;box-shadow:.5vmin .5vmin 0 var(--ink);cursor:pointer}
+
+/* ---------- Lenkrad & Pedale ---------- */
+#controls{position:fixed;inset:0;pointer-events:none;z-index:11}
+#wheel{pointer-events:auto;position:absolute;left:3vmin;bottom:3vmin;width:min(44vmin,34vw);height:min(44vmin,34vw);touch-action:none;
+  filter:drop-shadow(.8vmin .8vmin 0 rgba(20,17,26,.55))}
+#wheelImg{width:100%;height:100%;display:block;will-change:transform}
+#pedals{position:absolute;right:3vmin;bottom:3vmin;display:flex;align-items:flex-end;gap:2.4vmin;pointer-events:none}
+.pedal{pointer-events:auto;touch-action:none;border:.8vmin solid var(--ink);border-radius:3vmin;display:flex;align-items:center;justify-content:center;
+  font-size:4vmin;font-style:italic;box-shadow:.8vmin .8vmin 0 rgba(20,17,26,.7);color:#fff;-webkit-text-stroke:.5vmin var(--ink);paint-order:stroke fill}
+.pedal.brake{width:min(20vmin,17vw);height:min(24vmin,32vh);background:var(--red)}
+.pedal.gas{width:min(25vmin,21vw);height:min(36vmin,46vh);background:var(--green)}
+.pedal.down{transform:translateY(.8vmin) scale(.97);filter:brightness(1.2)}
+#autoTag{display:none;position:absolute;right:0;top:-5vmin;font-size:3vmin;font-style:italic;background:var(--green);border:.5vmin solid var(--ink);border-radius:2vmin;padding:.2vmin 1.6vmin}
+body.auto #pedGas{display:none}
+body.auto #autoTag{display:block}
+body.auto .pedal.brake{width:min(28vmin,24vw);height:min(30vmin,38vh)}
+
+/* ---------- Countdown & Comic-Texte ---------- */
+#countdown{position:fixed;left:0;right:0;top:20%;text-align:center;font-size:30vmin;font-style:italic;color:var(--yellow);
+  -webkit-text-stroke:2.2vmin var(--ink);paint-order:stroke fill;text-shadow:1.4vmin 1.4vmin 0 var(--ink);pointer-events:none;z-index:15;display:none}
+#countdown.show{display:block;animation:cd .9s ease-out both}
+@keyframes cd{0%{transform:scale(2.2) rotate(-8deg);opacity:0}30%{transform:scale(1) rotate(-4deg);opacity:1}100%{transform:scale(.85) rotate(-4deg);opacity:.9}}
+#popups{position:fixed;inset:0;pointer-events:none;z-index:14;overflow:hidden}
+.pop{position:absolute;font-size:13vmin;font-style:italic;color:var(--yellow);-webkit-text-stroke:1.3vmin var(--ink);paint-order:stroke fill;
+  text-shadow:.9vmin .9vmin 0 var(--ink);animation:pop 1s ease-out both;white-space:nowrap}
+.pop.red{color:var(--red)}.pop.blue{color:#38d6ff}
+@keyframes pop{0%{transform:scale(.3) rotate(var(--r));opacity:0}18%{transform:scale(1.25) rotate(var(--r));opacity:1}70%{transform:scale(1) rotate(var(--r));opacity:1}100%{transform:scale(1.1) rotate(var(--r)) translateY(-4vmin);opacity:0}}
+
+#rotate{display:none;position:fixed;inset:0;z-index:99;background:var(--ink);color:var(--yellow);align-items:center;justify-content:center;text-align:center;font-size:7vw;font-style:italic}
+@media (orientation:portrait){#rotate{display:flex}}
+
+/* Layout-Korrekturen */
+.panel > *{flex-shrink:0}
+.result{gap:1.2vmin;padding:2.4vmin 4vmin}
+.result h2{font-size:6vmin}
+#rMedal .cup{width:15vmin;height:15vmin}
+.r-time{font-size:8vmin;line-height:1}
+.r-note{font-size:3.2vmin}
+.r-unlock{font-size:3vmin}
+.r-buttons .btn{font-size:3.8vmin;padding:1.2vmin 3vmin}
+.r-buttons .btn.big{font-size:4.6vmin}

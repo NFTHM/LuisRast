@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LuisRast">
+<meta name="theme-color" content="#14111a">
+<title>LuisRast</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<!-- Anzeige im Rennen -->
+<div id="hud" class="hidden">
+  <div class="hud-box hud-time"><small>ZEIT</small><b id="hTime">0:00.00</b></div>
+  <div class="hud-box hud-goal"><small id="hGoalLabel">ZIEL</small><b id="hGoal">–</b></div>
+  <div id="hProgress"><i id="hProgBar"></i><span id="hProgCar"></span></div>
+  <div class="hud-box hud-speed"><b id="hSpeed">0</b><small>km/h</small></div>
+  <button id="btnPause" class="round-btn" aria-label="Pause">II</button>
+</div>
+
+<!-- Steuerung -->
+<div id="controls" class="hidden">
+  <div id="wheel"><svg viewBox="0 0 200 200" id="wheelImg">
+    <circle cx="100" cy="100" r="88" fill="none" stroke="#14111a" stroke-width="30"/>
+    <circle cx="100" cy="100" r="88" fill="none" stroke="#3a3f4d" stroke-width="20"/>
+    <path d="M100 100 L28 112 M100 100 L172 112 M100 100 L100 172" stroke="#14111a" stroke-width="22" stroke-linecap="round"/>
+    <path d="M100 100 L28 112 M100 100 L172 112 M100 100 L100 172" stroke="#8d93a5" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="100" cy="100" r="30" fill="#ffd60a" stroke="#14111a" stroke-width="6"/>
+    <path d="M104 80 L90 104 H101 L96 122 L112 96 H101 Z" fill="#14111a"/>
+    <rect x="92" y="6" width="16" height="30" rx="4" fill="#e63946" stroke="#14111a" stroke-width="4"/>
+  </svg></div>
+  <div id="pedals">
+    <div id="pedBrake" class="pedal brake"><span>BREMSE</span></div>
+    <div id="pedGas" class="pedal gas"><span>GAS</span></div>
+    <div id="autoTag">AUTO-GAS</div>
+  </div>
+</div>
+
+<div id="countdown"></div>
+<div id="popups"></div>
+
+<!-- Hauptmenü -->
+<div id="s-menu" class="screen hidden">
+  <div class="panel menu">
+    <h1 class="logo">Luis<span>Rast</span></h1>
+    <p class="tagline">Das E-Auto-Rennen</p>
+    <button class="btn big" id="mPlay">▶ FAHREN</button>
+    <button class="btn" id="mGarage">🔧 GARAGE</button>
+    <button class="btn" id="mSettings">⚙ EINSTELLUNGEN</button>
+    <div class="trophy-total" id="mTrophies"></div>
+  </div>
+</div>
+
+<!-- Streckenauswahl -->
+<div id="s-tracks" class="screen hidden">
+  <div class="panel wide">
+    <h2>Strecke wählen</h2>
+    <div class="cards" id="trackCards"></div>
+    <button class="btn small" data-back>◀ ZURÜCK</button>
+  </div>
+</div>
+
+<!-- Garage -->
+<div id="s-garage" class="screen hidden">
+  <div class="panel wide garage">
+    <h2>Garage</h2>
+    <div class="garage-grid">
+      <div class="g-left">
+        <canvas id="carPreview" width="560" height="380"></canvas>
+        <div class="car-switch">
+          <button class="btn round" id="carPrev">◀</button>
+          <div class="car-info"><b id="carName"></b><small id="carDesc"></small></div>
+          <button class="btn round" id="carNext">▶</button>
+        </div>
+        <div class="stats" id="carStats"></div>
+      </div>
+      <div class="g-right">
+        <h3>Autofarbe</h3><div class="swatches" id="colorSw"></div>
+        <h3>Streifen</h3><div class="swatches" id="stripeSw"></div>
+        <h3>Startnummer</h3>
+        <div class="num-switch"><button class="btn round" id="numMinus">−</button><b id="numVal">7</b><button class="btn round" id="numPlus">+</button></div>
+      </div>
+    </div>
+    <button class="btn small" data-back>✔ FERTIG</button>
+  </div>
+</div>
+
+<!-- Einstellungen -->
+<div id="s-settings" class="screen hidden">
+  <div class="panel">
+    <h2>Einstellungen</h2>
+    <button class="toggle" id="setAuto"></button>
+    <button class="toggle" id="setAssist"></button>
+    <button class="toggle" id="setSound"></button>
+    <div class="slider-row"><label for="setSens">Lenk-Empfindlichkeit</label><input type="range" id="setSens" min="0.6" max="1.6" step="0.1"></div>
+    <button class="btn danger small" id="setReset">Fortschritt löschen</button>
+    <button class="btn small" data-back>◀ ZURÜCK</button>
+  </div>
+</div>
+
+<!-- Pause -->
+<div id="s-pause" class="screen hidden">
+  <div class="panel">
+    <h2>Pause</h2>
+    <button class="btn big" id="pResume">▶ WEITER</button>
+    <button class="btn" id="pRestart">↻ NEU STARTEN</button>
+    <button class="btn" id="pMenu">⌂ MENÜ</button>
+  </div>
+</div>
+
+<!-- Ergebnis -->
+<div id="s-result" class="screen hidden">
+  <div class="panel result">
+    <h2 id="rTitle">Im Ziel!</h2>
+    <div id="rMedal"></div>
+    <div class="r-time" id="rTime"></div>
+    <div class="r-note" id="rNote"></div>
+    <div class="r-unlock" id="rUnlock"></div>
+    <div class="r-buttons">
+      <button class="btn big" id="rAgain">↻ NOCHMAL</button>
+      <button class="btn" id="rNext">NÄCHSTE STRECKE ▶</button>
+      <button class="btn" id="rMenu">⌂ MENÜ</button>
+    </div>
+  </div>
+</div>
+
+<div id="rotate"><div>📱↻<br>Bitte das Tablet quer halten</div></div>
+
+<script src="js/physics.js"></script>
+<script src="js/cars.js"></script>
+<script src="js/tracks.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
