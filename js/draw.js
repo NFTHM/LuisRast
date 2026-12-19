@@ -204,6 +204,32 @@
       }
       ctx.beginPath(); ctx.moveTo(0, -hh); ctx.lineTo(0, -hh - 0.25); ctx.stroke();
     },
+    lavarock(ctx, t) {
+      ctx.beginPath(); ctx.moveTo(-0.5, 0); ctx.lineTo(-0.42, -0.4); ctx.lineTo(-0.15, -0.62); ctx.lineTo(0.12, -0.5);
+      ctx.lineTo(0.38, -0.6); ctx.lineTo(0.5, 0); ctx.closePath(); fs(ctx, '#2b2330');
+      ctx.strokeStyle = '#ff7a1a'; ctx.lineWidth = t * 1.6; ctx.beginPath(); ctx.moveTo(-0.2, -0.05); ctx.lineTo(-0.12, -0.28); ctx.lineTo(-0.2, -0.45);
+      ctx.moveTo(0.15, -0.05); ctx.lineTo(0.22, -0.25); ctx.lineTo(0.3, -0.42); ctx.stroke(); ctx.strokeStyle = INK; ctx.lineWidth = t;
+    },
+    torch(ctx, t) {
+      const g = ctx.createRadialGradient(0, -1.75, 0.02, 0, -1.75, 0.8);
+      g.addColorStop(0, 'rgba(255,170,40,0.55)'); g.addColorStop(1, 'rgba(255,170,40,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, -1.75, 0.8, 0, 6.2832); ctx.fill();
+      ctx.beginPath(); ctx.rect(-0.05, -1.5, 0.1, 1.5); fs(ctx, '#4a3b4e');
+      ctx.beginPath(); ctx.moveTo(-0.14, -1.5); ctx.lineTo(0.14, -1.5); ctx.lineTo(0.1, -1.62); ctx.lineTo(-0.1, -1.62); ctx.closePath(); fs(ctx, '#2b2330');
+      ctx.beginPath(); ctx.moveTo(0, -2.0); ctx.quadraticCurveTo(0.2, -1.8, 0.1, -1.62); ctx.lineTo(-0.1, -1.62); ctx.quadraticCurveTo(-0.2, -1.8, 0, -2.0); fs(ctx, '#ff8a1f');
+      ctx.fillStyle = '#ffe14d'; ctx.beginPath(); ctx.moveTo(0, -1.88); ctx.quadraticCurveTo(0.08, -1.76, 0.04, -1.66); ctx.lineTo(-0.04, -1.66); ctx.quadraticCurveTo(-0.08, -1.76, 0, -1.88); ctx.fill();
+    },
+    crystal(ctx, t) {
+      const sp = [[-0.28, 0.2, 0.9, '#a46bff'], [0.22, 0.17, 0.7, '#5ad7ff'], [0.0, 0.24, 1.4, '#c98bff']];
+      sp.forEach(([x, hw, h, col]) => {
+        ctx.beginPath(); ctx.moveTo(x - hw, 0); ctx.lineTo(x - hw * 0.8, -h * 0.7); ctx.lineTo(x, -h); ctx.lineTo(x + hw * 0.8, -h * 0.7); ctx.lineTo(x + hw, 0); ctx.closePath(); fs(ctx, col);
+        ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.moveTo(x - hw * 0.55, -h * 0.15); ctx.lineTo(x - hw * 0.45, -h * 0.65); ctx.lineTo(x - hw * 0.15, -h * 0.8); ctx.lineTo(x - hw * 0.2, -h * 0.2); ctx.fill();
+      });
+    },
+    moonrock(ctx, t) {
+      ctx.beginPath(); ctx.moveTo(-0.5, 0); ctx.lineTo(-0.38, -0.35); ctx.lineTo(-0.05, -0.5); ctx.lineTo(0.3, -0.4); ctx.lineTo(0.5, 0); ctx.closePath(); fs(ctx, '#9a9eb8');
+      ctx.fillStyle = '#7a7e98'; for (const [x, y, r] of [[-0.12, -0.2, 0.07], [0.17, -0.14, 0.05], [0.05, -0.34, 0.04]]) { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); }
+    },
     cone(ctx, t) {
       ctx.beginPath(); ctx.rect(-0.4, -0.1, 0.8, 0.1); fs(ctx, '#2b2d42');
       ctx.beginPath(); ctx.moveTo(-0.3, -0.1); ctx.lineTo(-0.07, -1.1); ctx.lineTo(0.07, -1.1); ctx.lineTo(0.3, -0.1); ctx.closePath(); fs(ctx, '#ff7b00');

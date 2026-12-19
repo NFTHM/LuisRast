@@ -1,7 +1,7 @@
 # LuisRast – das E-Auto-Rennen
 
 Ein Rennspiel für Tablets (ab 8 Jahren): Third-Person-Ansicht, Comic-Look, E-Autos der Fantasiemarke **Luis8**.
-Einzelspieler auf Zeit, 5 Strecken (mit Streckenkarte), Pokale (Bronze/Silber/Gold), freischaltbare Autos und Strecken, Auto-Personalisierung.
+Einzelspieler auf Zeit, 7 Strecken (mit Streckenkarte), Pokale (Bronze/Silber/Gold), freischaltbare Autos und Strecken, Auto-Personalisierung.
 Alles läuft **lokal im Browser** – keine Kosten, keine Server, keine Accounts. Der Spielstand liegt nur auf dem Gerät.
 
 ## Starten
@@ -39,6 +39,8 @@ Pro Strecke gibt es Bronze (1 Punkt), Silber (2) und Gold (3). Die Punkte schalt
 | 7 | Auto „Luis8 Orbit" |
 | 9 | Strecke „Neon-Stadt" (Nachtfahrt) |
 | 11 | Auto „Luis8 Komet" |
+| 12 | Strecke „Vulkan-Krater" (sehr schwer) |
+| 16 | Strecke „Kosmos-Kurs" (die härteste, von 18 möglichen Punkten braucht man 16) |
 
 ## Projektaufbau
 ```

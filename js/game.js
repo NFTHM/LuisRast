@@ -71,20 +71,23 @@
   /* ---------- Streckenauswahl ---------- */
   function buildTracks() {
     const box = $('trackCards'); box.innerHTML = '';
-    const pts = points();
+    const pts = points(); let target = null;
     L.TRACKS.forEach((t) => {
       const best = save.best[t.id], m = medalOf(t, best), locked = pts < t.unlock;
       const c = document.createElement('div'); c.className = 'card' + (locked ? ' locked' : '');
       const pv = document.createElement('canvas'); pv.width = 320; pv.height = 180; D.preview(pv, t.theme); c.appendChild(pv);
       const body = document.createElement('div'); body.className = 'c-body';
-      body.innerHTML = '<b>' + t.name + '</b><span class="stars">' + '★'.repeat(t.level) + '☆'.repeat(3 - t.level) + '</span>' +
+      body.innerHTML = '<b>' + t.name + '</b><span class="stars">' + '★'.repeat(t.level) + '☆'.repeat(5 - t.level) + '</span>' +
         '<small>' + t.blurb + '</small><span class="best">' + (best ? '⏱ ' + fmt(best) : '⏱ –') + '</span>' +
         '<span class="cups">' + [1, 2, 3].map((k) => D.cupSVG(m >= k ? k : 0, 30)).join('') + '</span>';
       c.appendChild(body);
       if (locked) { const l = document.createElement('div'); l.className = 'lock'; l.innerHTML = '🔒<span>noch ' + (t.unlock - pts) + ' Pokal-Punkt' + (t.unlock - pts > 1 ? 'e' : '') + '</span>'; c.appendChild(l); }
       c.addEventListener('click', () => { A.init(); if (locked) { A.beep(); return; } A.click(); startRace(t.id); });
       box.appendChild(c);
+      if (!locked && m < 3 && !target) target = c;
     });
+    // zur nächsten Strecke mit noch fehlendem Gold-Pokal scrollen
+    if (target) setTimeout(() => { box.scrollLeft = target.offsetLeft - box.clientWidth / 2 + target.offsetWidth / 2; }, 0);
   }
 
   /* ---------- Garage ---------- */
